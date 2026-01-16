@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "question": "What is Local SEO and why is it important?",
+    "answer": "Local SEO is the practice of optimizing your online presence to attract more business from relevant local searches. It's crucial for businesses that serve customers in specific geographic areas. Local SEO helps you appear in Google Maps, local search results, and 'near me' searches, driving foot traffic and local customers to your business."
+  },
+  {
+    "id": 2,
+    "question": "What is NAP consistency and why does it matter?",
+    "answer": "NAP stands for Name, Address, and Phone number. NAP consistency means your business information appears exactly the same across all online platforms (website, Google Business Profile, directories, etc.). Consistent NAP data builds trust with search engines and customers, improves your local rankings, and helps Google verify your business legitimacy."
+  },
+  {
+    "id": 3,
+    "question": "What is Google Business Profile and how do I optimize it?",
+    "answer": "Google Business Profile (formerly Google My Business) is a free tool that lets you manage how your business appears on Google Search and Maps. Our tool helps you create optimized descriptions, engaging posts, and relevant Q&A content that improves your visibility in local search results and helps customers find you."
+  },
+  {
+    "id": 4,
+    "question": "How can local keywords help my business?",
+    "answer": "Local keywords like 'plumber near me' or 'best restaurant in [city]' help you target customers actively searching for your services in your area. Our AI-powered keyword research tool generates location-based keywords that match how your customers actually search, improving your chances of appearing in relevant local searches."
+  },
+  {
+    "id": 5,
+    "question": "What are citations and why are they important for local SEO?",
+    "answer": "Citations are online mentions of your business name, address, and phone number on other websites like directories, review sites, and local listings. Consistent citations across authoritative sites signal to Google that your business is legitimate and help improve your local search rankings. Our citation analyzer identifies opportunities and issues with your current citations."
+  },
+  {
+    "id": 6,
+    "question": "How do I respond to customer reviews effectively?",
+    "answer": "Responding to reviews shows you value customer feedback and helps build trust. Our AI generates professional, personalized responses to both positive and negative reviews. Good responses thank customers, address concerns, and demonstrate your commitment to customer service, which can improve your local reputation and rankings."
+  },
+  {
+    "id": 7,
+    "question": "What does a local SEO audit include?",
+    "answer": "A comprehensive local SEO audit analyzes your NAP consistency, Google Business Profile optimization, citation quality, local keyword usage, review management, and overall local presence. Our audit provides actionable recommendations to improve your local search visibility and attract more customers."
+  },
+  {
+    "id": 8,
+    "question": "How do I get started with LocalSEO?",
+    "answer": "Getting started is easy! Click 'Start for Free', sign up with your email or Google account, and enter your business information. Our AI-powered tools will analyze your local SEO and provide recommendations to help you rank higher in local search results. No credit card required."
+  }
+]
