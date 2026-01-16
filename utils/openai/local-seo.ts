@@ -574,8 +574,8 @@ export async function checkAISearchVisibility(
     return { mentioned: false, confidence: 'none' }
   }
 
-  // Query each prompt variation
-  for (const query of queries) {
+  // Query all prompt variations in parallel for faster execution
+  const queryPromises = queries.map(async (query) => {
     try {
       const completion = await client.chat.completions.create({
         model: 'gpt-5-nano',
@@ -595,29 +595,36 @@ export async function checkAISearchVisibility(
       const response = completion.choices[0].message.content || ''
       const mentionResult = checkMention(response, businessName)
 
-      if (mentionResult.mentioned) {
-        mentionedCount++
-      }
-
-      queryResults.push({
+      return {
         query,
-        aiProvider: 'chatgpt',
+        aiProvider: 'chatgpt' as const,
         response,
         mentioned: mentionResult.mentioned,
         confidence: mentionResult.confidence,
-      })
+      }
     } catch (error) {
       console.error(`Error querying AI for query "${query}":`, error)
-      // Add error result
-      queryResults.push({
+      // Return error result
+      return {
         query,
-        aiProvider: 'chatgpt',
+        aiProvider: 'chatgpt' as const,
         response: `Error: ${error instanceof Error ? error.message : 'Failed to get response'}`,
         mentioned: false,
-        confidence: 'none',
-      })
+        confidence: 'none' as const,
+      }
     }
-  }
+  })
+
+  // Execute all queries in parallel
+  const results = await Promise.all(queryPromises)
+  
+  // Process results and count mentions
+  results.forEach((result) => {
+    if (result.mentioned) {
+      mentionedCount++
+    }
+    queryResults.push(result)
+  })
 
   // Calculate visibility score
   const visibilityScore = Math.round((mentionedCount / queries.length) * 100)

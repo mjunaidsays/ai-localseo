@@ -129,7 +129,7 @@ export default function AISearchVisibility({ projectId }: AISearchVisibilityProp
       {loading && (
         <div className="bg-gray-900 border border-gray-800 rounded-lg p-6 text-center">
           <div className="text-primary-green font-mono mb-2">Querying AI assistants...</div>
-          <div className="text-gray-400 text-sm">This may take a moment.</div>
+          <div className="text-gray-400 text-sm">This may take around 10-15 seconds and you will have an audit generated.</div>
         </div>
       )}
 
