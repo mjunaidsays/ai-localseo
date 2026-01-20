@@ -94,11 +94,11 @@ export default function WhyChoose() {
             >
               <div className="relative h-full bg-gray-900/80 backdrop-blur-md border border-gray-800/50 rounded-xl p-6 transition-all duration-300 hover:border-primary-green/50 hover:shadow-[0_0_20px_rgba(0,255,0,0.15)] group">
                 {/* New Badge */}
-                {isNew && (
+                {/* {isNew && (
                   <div className="absolute -top-3 -right-3 bg-primary-green text-black px-3 py-1 rounded-full text-xs font-bold shadow-lg">
                     New
                   </div>
-                )}
+                )} */}
                 
                 {/* Icon with gradient background */}
                 <div className="mb-4 flex items-center justify-center">
