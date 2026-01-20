@@ -18,14 +18,14 @@ export default function ChatWidget() {
         )}
 
         {/* Chat Button */}
-        <button
+        {/* <button
           onMouseEnter={() => setShowTooltip(true)}
           onMouseLeave={() => setShowTooltip(false)}
           className="bg-blue-500 hover:bg-blue-600 text-white p-4 rounded-full shadow-lg transition-all duration-200 hover:scale-110"
           aria-label="Open chat"
         >
           <FaComments className="text-2xl" />
-        </button>
+        </button> */}
       </div>
     </div>
   )

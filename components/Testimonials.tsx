@@ -19,6 +19,10 @@ export default function Testimonials() {
       </div>
 
       <div className="relative">
+        {/* Gradient overlays at edges */}
+        <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-black to-transparent z-10 pointer-events-none" />
+        <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-black to-transparent z-10 pointer-events-none" />
+
         {/* First Row - Scroll Left */}
         <motion.div
           animate={{
@@ -34,30 +38,30 @@ export default function Testimonials() {
           {duplicatedTestimonials.map((testimonial, index) => (
             <div
               key={`${testimonial.id}-${index}`}
-              className="flex-shrink-0 w-80 bg-gray-900 border border-gray-800 rounded-lg p-6"
+              className="flex-shrink-0 w-80 bg-gray-900/80 backdrop-blur-md border border-gray-800/50 rounded-lg p-6 hover:border-primary-green/30 transition-all duration-300"
             >
               <div className="flex items-start space-x-3 mb-4">
-                <div className="w-12 h-12 bg-gray-800 rounded-full flex-shrink-0" />
+                <div className="w-12 h-12 bg-gradient-to-br from-primary-green/20 to-primary-green/5 rounded-full flex-shrink-0 border border-primary-green/20" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="font-semibold text-white truncate">{testimonial.name}</p>
-                      <p className="text-gray-500 text-sm truncate">{testimonial.username}</p>
+                      <p className="text-gray-400 text-sm truncate">{testimonial.username}</p>
                     </div>
-                    <span className="text-xl">𝕏</span>
+                    <span className="text-xl text-primary-green">𝕏</span>
                   </div>
                 </div>
               </div>
               
-              <p className="text-gray-300 text-sm leading-relaxed mb-4">
+              <p className="text-gray-200 text-sm leading-relaxed mb-4">
                 {testimonial.content}
               </p>
               
               {testimonial.image && (
-                <div className="bg-gray-950 rounded-lg h-32 mb-3" />
+                <div className="bg-gray-950/50 rounded-lg h-32 mb-3 border border-gray-800/50" />
               )}
               
-              <p className="text-gray-500 text-xs">{testimonial.date}</p>
+              <p className="text-gray-400 text-xs">{testimonial.date}</p>
             </div>
           ))}
         </motion.div>
@@ -77,30 +81,30 @@ export default function Testimonials() {
           {duplicatedTestimonials.map((testimonial, index) => (
             <div
               key={`${testimonial.id}-rev-${index}`}
-              className="flex-shrink-0 w-80 bg-gray-900 border border-gray-800 rounded-lg p-6"
+              className="flex-shrink-0 w-80 bg-gray-900/80 backdrop-blur-md border border-gray-800/50 rounded-lg p-6 hover:border-primary-green/30 transition-all duration-300"
             >
               <div className="flex items-start space-x-3 mb-4">
-                <div className="w-12 h-12 bg-gray-800 rounded-full flex-shrink-0" />
+                <div className="w-12 h-12 bg-gradient-to-br from-primary-green/20 to-primary-green/5 rounded-full flex-shrink-0 border border-primary-green/20" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="font-semibold text-white truncate">{testimonial.name}</p>
-                      <p className="text-gray-500 text-sm truncate">{testimonial.username}</p>
+                      <p className="text-gray-400 text-sm truncate">{testimonial.username}</p>
                     </div>
-                    <span className="text-xl">𝕏</span>
+                    <span className="text-xl text-primary-green">𝕏</span>
                   </div>
                 </div>
               </div>
               
-              <p className="text-gray-300 text-sm leading-relaxed mb-4">
+              <p className="text-gray-200 text-sm leading-relaxed mb-4">
                 {testimonial.content}
               </p>
               
               {testimonial.image && (
-                <div className="bg-gray-950 rounded-lg h-32 mb-3" />
+                <div className="bg-gray-950/50 rounded-lg h-32 mb-3 border border-gray-800/50" />
               )}
               
-              <p className="text-gray-500 text-xs">{testimonial.date}</p>
+              <p className="text-gray-400 text-xs">{testimonial.date}</p>
             </div>
           ))}
         </motion.div>
