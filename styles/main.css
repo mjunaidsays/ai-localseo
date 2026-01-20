@@ -95,4 +95,17 @@
   .section-heading {
     @apply text-2xl md:text-3xl lg:text-4xl font-bold font-mono mb-6;
   }
+  
+  /* Glassmorphism utilities */
+  .glass-card {
+    @apply bg-gray-900/80 backdrop-blur-md border border-gray-800/50;
+  }
+  
+  .glass-card-hover {
+    @apply hover:border-primary-green/50 hover:shadow-[0_0_20px_rgba(0,255,0,0.15)];
+  }
+  
+  .glass-pill {
+    @apply bg-gray-900/80 backdrop-blur-md border border-gray-800/50 hover:border-primary-green/50;
+  }
 }

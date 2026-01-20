@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 export default function FooterSeobot() {
   return (
-    <footer className="bg-black border-t border-gray-900 py-12 md:py-16">
+    <footer className="bg-black/90 backdrop-blur-md border-t border-gray-900/50 py-12 md:py-16 relative">
       <div className="max-w-7xl mx-auto px-4 md:px-8">
         {/* Logo */}
         <div className="mb-8">
@@ -18,7 +18,7 @@ export default function FooterSeobot() {
               <li>
                 <Link
                   href="mailto:contact@nuclieos.com"
-                  className="text-gray-400 hover:text-primary-green transition-colors text-sm"
+                  className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline"
                 >
                   contact@nuclieos.com
                 </Link>
@@ -27,7 +27,7 @@ export default function FooterSeobot() {
                 <Link
                   href="https://www.linkedin.com/company/nuclieos/posts/?feedView=all"
                   target="_blank"
-                  className="text-gray-400 hover:text-primary-green transition-colors text-sm"
+                  className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline"
                 >
                   linkedin
                 </Link>
@@ -36,7 +36,7 @@ export default function FooterSeobot() {
                 <Link
                   href="https://www.instagram.com/nuclieos/"
                   target="_blank"
-                  className="text-gray-400 hover:text-primary-green transition-colors text-sm"
+                  className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline"
                 >
                   Instagram
                 </Link>
@@ -49,32 +49,32 @@ export default function FooterSeobot() {
             <h3 className="text-white font-semibold mb-4">Resources</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   Affiliate Program
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   Knowledge Base
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   Blog
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   News
                 </Link>
               </li>
@@ -86,27 +86,27 @@ export default function FooterSeobot() {
             <h3 className="text-white font-semibold mb-4">API & Integrations</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   REST API
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   NextJs integration
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   Webhooks
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   WordPress
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   Webflow
                 </Link>
               </li>
@@ -118,22 +118,22 @@ export default function FooterSeobot() {
             <h3 className="text-white font-semibold mb-4">Mars Verse</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   John Rush
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   MarsX
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   Unicorn Platform
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm">
+                <Link href="#" className="text-gray-400 hover:text-primary-green transition-colors text-sm hover:underline">
                   DevHunt
                 </Link>
               </li>
@@ -144,9 +144,9 @@ export default function FooterSeobot() {
         {/* Copyright */}
         <div className="border-t border-gray-900 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-500 text-sm mb-4 md:mb-0">
-            Copyright © 2025 SEO Bot AI
+            Copyright © 2025 LocalSEO AI
           </p>
-          <div className="flex items-center text-gray-500 text-sm">
+          {/* <div className="flex items-center text-gray-500 text-sm">
             <span>Built on </span>
             <Link
               href="https://unicornplatform.com"
@@ -155,7 +155,7 @@ export default function FooterSeobot() {
             >
               Unicorn Platform
             </Link>
-          </div>
+          </div> */}
         </div>
       </div>
     </footer>

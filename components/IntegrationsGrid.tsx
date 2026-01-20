@@ -37,25 +37,29 @@ export default function IntegrationsGrid() {
             viewport={{ once: true }}
             transition={{ duration: 0.3, delay: index * 0.05 }}
             className="relative group"
+            whileHover={{ y: -4 }}
           >
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-6 hover:border-primary-green transition-all duration-300 hover:scale-105 flex flex-col items-center justify-center h-40">
+            <div className="bg-gray-900/80 backdrop-blur-md border border-gray-800/50 rounded-lg p-6 hover:border-primary-green/50 transition-all duration-300 hover:scale-105 flex flex-col items-center justify-center h-40 hover:shadow-[0_0_20px_rgba(0,255,0,0.15)]">
               {integration.badge && (
-                <div className="absolute -top-2 -right-2 bg-primary-green text-black px-2 py-1 rounded text-xs font-bold">
-                  ■
+                <div className="absolute -top-2 -right-2 bg-primary-green text-black px-2 py-1 rounded-full text-xs font-bold shadow-lg">
+                  {integration.badge}
                 </div>
               )}
               
-              <div className="text-5xl mb-3 text-white">
+              <div className="text-5xl mb-3 text-white group-hover:text-primary-green transition-colors duration-300">
                 {typeof integration.icon === 'string' ? (
                   integration.icon
                 ) : (
-                  <integration.icon className="text-white" />
+                  <integration.icon className="text-white group-hover:text-primary-green transition-colors duration-300" />
                 )}
               </div>
               
-              <p className="text-white text-sm font-semibold text-center">
+              <p className="text-white text-sm font-semibold text-center group-hover:text-primary-green transition-colors duration-300">
                 {integration.name}
               </p>
+              
+              {/* Hover glow effect */}
+              <div className="absolute inset-0 rounded-lg bg-primary-green/0 group-hover:bg-primary-green/5 transition-all duration-300 pointer-events-none" />
             </div>
           </motion.div>
         ))}

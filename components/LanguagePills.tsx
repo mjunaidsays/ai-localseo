@@ -28,6 +28,10 @@ export default function LanguagePills() {
       </div>
 
       <div className="relative space-y-4">
+        {/* Gradient overlays at edges */}
+        <div className="absolute left-0 top-0 bottom-0 w-32 bg-gradient-to-r from-black to-transparent z-10 pointer-events-none" />
+        <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-black to-transparent z-10 pointer-events-none" />
+
         {/* Row 1 - Scroll Left */}
         <motion.div
           animate={{
@@ -43,7 +47,7 @@ export default function LanguagePills() {
           {row1.map((language, index) => (
             <div
               key={`${language}-1-${index}`}
-              className="flex-shrink-0 bg-gray-900 border border-gray-800 hover:border-primary-green px-6 py-3 rounded-lg text-white font-medium transition-all duration-200 cursor-default"
+              className="flex-shrink-0 bg-gray-900/80 backdrop-blur-md border border-gray-800/50 hover:border-primary-green/50 px-6 py-3 rounded-lg text-white font-medium transition-all duration-200 cursor-default hover:shadow-[0_0_10px_rgba(0,255,0,0.2)]"
             >
               {language}
             </div>
@@ -65,7 +69,7 @@ export default function LanguagePills() {
           {row2.map((language, index) => (
             <div
               key={`${language}-2-${index}`}
-              className="flex-shrink-0 bg-gray-900 border border-gray-800 hover:border-primary-green px-6 py-3 rounded-lg text-white font-medium transition-all duration-200 cursor-default"
+              className="flex-shrink-0 bg-gray-900/80 backdrop-blur-md border border-gray-800/50 hover:border-primary-green/50 px-6 py-3 rounded-lg text-white font-medium transition-all duration-200 cursor-default hover:shadow-[0_0_10px_rgba(0,255,0,0.2)]"
             >
               {language}
             </div>
@@ -87,7 +91,7 @@ export default function LanguagePills() {
           {row3.map((language, index) => (
             <div
               key={`${language}-3-${index}`}
-              className="flex-shrink-0 bg-gray-900 border border-gray-800 hover:border-primary-green px-6 py-3 rounded-lg text-white font-medium transition-all duration-200 cursor-default"
+              className="flex-shrink-0 bg-gray-900/80 backdrop-blur-md border border-gray-800/50 hover:border-primary-green/50 px-6 py-3 rounded-lg text-white font-medium transition-all duration-200 cursor-default hover:shadow-[0_0_10px_rgba(0,255,0,0.2)]"
             >
               {language}
             </div>
