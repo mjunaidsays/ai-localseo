@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { KeywordResearchResult } from '@/lib/types/local-seo'
 import ButtonSeobot from '../ui/ButtonSeobot'
+import { trackEvent } from '@/lib/mixpanel'
 
 interface KeywordResearchProps {
   projectId?: string
@@ -20,6 +21,14 @@ export default function KeywordResearch({ projectId }: KeywordResearchProps) {
       setError('Please enter both business type and location')
       return
     }
+
+    // Track analysis started
+    trackEvent('Analysis Started', {
+      tool: 'keywords',
+      businessType,
+      location,
+      projectId,
+    })
 
     setLoading(true)
     setError(null)
@@ -42,6 +51,13 @@ export default function KeywordResearch({ projectId }: KeywordResearchProps) {
       }
 
       setResults(data.keywords)
+      
+      // Track successful keyword research completion
+      trackEvent('Analysis Completed', {
+        tool: 'keywords',
+        keywordsCount: data.keywords?.keywords?.length || 0,
+        projectId,
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
     } finally {

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { NAPData, NAPConsistencyReport } from '@/lib/types/local-seo'
 import ButtonSeobot from '../ui/ButtonSeobot'
+import { trackEvent } from '@/lib/mixpanel'
 
 interface NAPCheckerProps {
   projectId?: string
@@ -41,6 +42,13 @@ export default function NAPChecker({ projectId }: NAPCheckerProps) {
       return
     }
 
+    // Track analysis started
+    trackEvent('Analysis Started', {
+      tool: 'nap',
+      napEntriesCount: validEntries.length,
+      projectId,
+    })
+
     setLoading(true)
     setError(null)
 
@@ -61,6 +69,14 @@ export default function NAPChecker({ projectId }: NAPCheckerProps) {
       }
 
       setReport(data.report)
+      
+      // Track successful analysis completion
+      trackEvent('Analysis Completed', {
+        tool: 'nap',
+        consistencyScore: data.report?.consistencyScore,
+        issuesCount: data.report?.issues?.length || 0,
+        projectId,
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
     } finally {

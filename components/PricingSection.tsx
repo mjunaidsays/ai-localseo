@@ -5,6 +5,7 @@ import ButtonSeobot from './ui/ButtonSeobot'
 import Link from 'next/link'
 import { FaCheck } from 'react-icons/fa'
 import { motion } from 'framer-motion'
+import { trackEvent } from '@/lib/mixpanel'
 
 const features = [
   'What you get:',
@@ -69,7 +70,17 @@ export default function PricingSection() {
                 <p className="text-sm text-gray-400 mt-2">Subscriptions start at</p>
               </div>
 
-              <Link href="/app" className="block mb-6">
+              <Link 
+                href="/app" 
+                className="block mb-6"
+                onClick={() => {
+                  trackEvent('CTA Clicked', {
+                    location: 'pricing',
+                    ctaText: 'Boost Local Rankings',
+                    price: '$49/month',
+                  })
+                }}
+              >
                 <ButtonSeobot variant="primary" size="lg" className="w-full group relative overflow-hidden">
                   <span className="relative z-10">Boost Local Rankings →</span>
                   <div className="absolute inset-0 bg-primary-green opacity-0 group-hover:opacity-20 transition-opacity duration-300" />

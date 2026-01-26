@@ -14,6 +14,7 @@ import Sidebar from './components/Sidebar'
 import ComponentFlowchart from './components/ComponentFlowchart'
 import LockedComponentView from './components/LockedComponentView'
 import { ComponentId, isComponentAvailable } from './config/components'
+import { trackEvent, identifyUser, resetUser } from '@/lib/mixpanel'
 
 export default function AppPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -34,6 +35,12 @@ export default function AppPage() {
       if (user) {
         setUser(user)
         setIsAuthenticated(true)
+        
+        // Identify user in Mixpanel
+        identifyUser(user.id, {
+          email: user.email,
+          name: user.user_metadata?.full_name,
+        })
         
         // Fetch user profile
         const { data: profile, error: profileError } = await supabase
@@ -61,6 +68,7 @@ export default function AppPage() {
         }
       } else {
         setIsAuthenticated(false)
+        resetUser() // Reset Mixpanel user on logout
         router.push('/')
       }
       setIsLoading(false)
@@ -70,6 +78,13 @@ export default function AppPage() {
 
   const handleLogout = async () => {
     const supabase = createClient()
+    
+    // Track logout event
+    trackEvent('User Signed Out', {
+      userId: user?.id,
+    })
+    
+    resetUser() // Reset Mixpanel user
     await supabase.auth.signOut()
     router.push('/')
     router.refresh()
@@ -77,10 +92,30 @@ export default function AppPage() {
 
   const handleComponentClick = (componentId: ComponentId) => {
     setActiveComponent(componentId)
+    
+    // Track component click
+    trackEvent('Component Clicked', {
+      componentId,
+      isAvailable: isComponentAvailable(componentId),
+    })
+    
+    // Track tool opened if component is available
+    if (isComponentAvailable(componentId)) {
+      trackEvent('Tool Opened', {
+        tool: componentId,
+        projectId,
+      })
+    }
   }
 
   const handleBackToFlowchart = () => {
     setActiveComponent(null)
+    
+    // Track navigation back to flowchart
+    trackEvent('Navigation', {
+      action: 'back_to_flowchart',
+      fromComponent: activeComponent,
+    })
   }
 
   const renderComponentContent = () => {

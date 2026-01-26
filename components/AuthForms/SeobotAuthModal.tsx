@@ -6,6 +6,7 @@ import { FaTimes } from 'react-icons/fa'
 import ButtonSeobot from '../ui/ButtonSeobot'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
+import { trackEvent, identifyUser } from '@/lib/mixpanel'
 
 interface SeobotAuthModalProps {
   isOpen: boolean
@@ -71,6 +72,13 @@ export default function SeobotAuthModal({ isOpen, onClose }: SeobotAuthModalProp
             
             if (result.success) {
               console.log('✓ Existing user signed in successfully')
+              
+              // Track sign in event
+              trackEvent('User Signed In', {
+                method: 'quick_access',
+                email,
+              })
+              
               // Session is set via cookies from server response
               // Refresh the page to ensure session is loaded
               onClose()
@@ -115,6 +123,23 @@ export default function SeobotAuthModal({ isOpen, onClose }: SeobotAuthModalProp
       // Check if we got a session (instant access)
       if (authData?.session) {
         console.log('✓ Session created immediately - redirecting to /app')
+        
+        // Track signup event
+        if (authData.user) {
+          trackEvent('User Signed Up', {
+            method: 'quick_access',
+            email: authData.user.email,
+            userId: authData.user.id,
+          })
+          
+          // Identify user in Mixpanel
+          identifyUser(authData.user.id, {
+            email: authData.user.email,
+            name: authData.user.user_metadata?.full_name || name,
+            signUpMethod: 'quick_access',
+          })
+        }
+        
         // Ensure session is properly set in cookies
         // The SSR client should handle this automatically, but we'll refresh to be sure
         onClose()

@@ -3,8 +3,12 @@ import { createClient } from '@/utils/supabase/server'
 import { performLocalSEOAudit } from '@/utils/openai/local-seo'
 import { BusinessInfo, NAPData, Review } from '@/lib/types/local-seo'
 import { saveAnalysisResults } from '@/utils/database/local-seo'
+import { trackAPICall, trackServerEvent } from '@/utils/mixpanel/server'
 
 export async function POST(request: NextRequest) {
+  const startTime = Date.now()
+  let userId: string | undefined
+  
   try {
     const supabase = createClient()
     const {
@@ -13,8 +17,12 @@ export async function POST(request: NextRequest) {
     } = await supabase.auth.getUser()
 
     if (!user) {
+      const duration = Date.now() - startTime
+      trackAPICall('/api/local-seo/audit', 'POST', false, duration, undefined, 'Unauthorized')
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    userId = user.id
 
     const body = await request.json()
     const { businessData, projectId } = body
@@ -47,11 +55,23 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const duration = Date.now() - startTime
+    trackAPICall('/api/local-seo/audit', 'POST', true, duration, userId)
+    trackServerEvent('Local SEO Audit Completed', {
+      projectId,
+      businessName: auditData.businessInfo.name,
+      hasNAPData: !!auditData.napData,
+      hasReviews: !!auditData.reviews,
+    }, userId)
+
     return NextResponse.json({
       success: true,
       audit: auditResult,
     })
   } catch (error) {
+    const duration = Date.now() - startTime
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+    trackAPICall('/api/local-seo/audit', 'POST', false, duration, userId, errorMessage)
     console.error('Error in local SEO audit:', error)
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Internal server error' },

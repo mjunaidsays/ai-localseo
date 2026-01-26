@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Review, ReviewResponse } from '@/lib/types/local-seo'
 import ButtonSeobot from '../ui/ButtonSeobot'
+import { trackEvent } from '@/lib/mixpanel'
 
 interface ReviewManagerProps {
   projectId?: string
@@ -38,6 +39,13 @@ export default function ReviewManager({ projectId }: ReviewManagerProps) {
       return
     }
 
+    // Track review response generation started
+    trackEvent('Analysis Started', {
+      tool: 'reviews',
+      reviewsCount: validReviews.length,
+      projectId,
+    })
+
     setLoading(true)
     setError(null)
 
@@ -58,6 +66,14 @@ export default function ReviewManager({ projectId }: ReviewManagerProps) {
       }
 
       setResponses(data.responses)
+      
+      // Track successful review response generation
+      trackEvent('Review Response Generated', {
+        tool: 'reviews',
+        reviewsCount: validReviews.length,
+        responsesCount: data.responses.length,
+        projectId,
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
     } finally {

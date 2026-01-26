@@ -4,8 +4,12 @@ import { generateArticle } from '@/utils/openai/client'
 import { getProject } from '@/utils/database/projects'
 import { createArticle } from '@/utils/database/articles'
 import { ResearchData } from '@/lib/types/api'
+import { trackAPICall, trackServerEvent } from '@/utils/mixpanel/server'
 
 export async function POST(request: NextRequest) {
+  const startTime = Date.now()
+  let userId: string | undefined
+  
   try {
     // Get authenticated user
     const supabase = createClient()
@@ -21,9 +25,13 @@ export async function POST(request: NextRequest) {
     })
 
     if (!user) {
+      const duration = Date.now() - startTime
+      trackAPICall('/api/generate', 'POST', false, duration, undefined, 'Unauthorized')
       console.error('❌ /api/generate - Unauthorized')
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    userId = user.id
 
     const body = await request.json()
     const {
@@ -139,8 +147,20 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const duration = Date.now() - startTime
+    trackAPICall('/api/generate', 'POST', true, duration, userId)
+    trackServerEvent('Content Generated', {
+      sessionId: session_id,
+      topic,
+      wordCount: word_count || 1500,
+      keywordsCount: keywordsList.length,
+    }, userId)
+
     return NextResponse.json({ article })
   } catch (error) {
+    const duration = Date.now() - startTime
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+    trackAPICall('/api/generate', 'POST', false, duration, userId, errorMessage)
     console.error('Error in generate endpoint:', error)
     // Check if error is about missing database table
     if (error instanceof Error && (error.message.includes('Database migration required') || error.message.includes('Could not find the table'))) {

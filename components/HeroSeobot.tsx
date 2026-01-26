@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ButtonSeobot from './ui/ButtonSeobot'
 import SeobotAuthModal from './AuthForms/SeobotAuthModal'
+import { trackEvent } from '@/lib/mixpanel'
 
 const audiences = [
   'local businesses',
@@ -105,7 +106,13 @@ export default function HeroSeobot() {
           <ButtonSeobot
             variant="primary"
             size="lg"
-            onClick={() => setIsAuthModalOpen(true)}
+            onClick={() => {
+              trackEvent('CTA Clicked', {
+                location: 'hero',
+                ctaText: 'Start for Free',
+              })
+              setIsAuthModalOpen(true)
+            }}
             className="group relative overflow-hidden"
           >
             <span className="relative z-10">Start for Free</span>

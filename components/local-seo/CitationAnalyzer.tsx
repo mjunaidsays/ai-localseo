@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { CitationAnalysis } from '@/lib/types/local-seo'
 import ButtonSeobot from '../ui/ButtonSeobot'
+import { trackEvent } from '@/lib/mixpanel'
 
 interface CitationAnalyzerProps {
   projectId?: string
@@ -25,6 +26,13 @@ export default function CitationAnalyzer({ projectId }: CitationAnalyzerProps) {
       return
     }
 
+    // Track analysis started
+    trackEvent('Analysis Started', {
+      tool: 'citations',
+      websiteUrl,
+      projectId,
+    })
+
     setLoading(true)
     setError(null)
 
@@ -46,6 +54,15 @@ export default function CitationAnalyzer({ projectId }: CitationAnalyzerProps) {
       }
 
       setAnalysis(data.citationAnalysis)
+      
+      // Track successful citation analysis completion
+      trackEvent('Analysis Completed', {
+        tool: 'citations',
+        citationScore: data.citationAnalysis?.citationScore,
+        existingCitations: data.citationAnalysis?.existingCitations?.length || 0,
+        opportunitiesCount: data.citationAnalysis?.opportunities?.length || 0,
+        projectId,
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
     } finally {

@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getURL, getErrorRedirect, getStatusRedirect } from 'utils/helpers';
 import { getAuthTypes } from 'utils/auth-helpers/settings';
+import { trackServerEvent, identifyServerUser } from '@/utils/mixpanel/server';
 
 function isValidEmail(email: string) {
   var regex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
@@ -19,6 +20,7 @@ export async function SignOut(formData: FormData) {
   const pathName = String(formData.get('pathName')).trim();
 
   const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
   const { error } = await supabase.auth.signOut();
 
   if (error) {
@@ -27,6 +29,14 @@ export async function SignOut(formData: FormData) {
       'Hmm... Something went wrong.',
       'You could not be signed out.'
     );
+  }
+
+  // Track sign out event
+  if (user) {
+    trackServerEvent('User Signed Out', {
+      userId: user.id,
+      email: user.email,
+    }, user.id);
   }
 
   return '/signin';
@@ -62,6 +72,10 @@ export async function signInWithEmail(formData: FormData) {
   });
 
   if (error) {
+    trackServerEvent('User Sign In Failed', {
+      method: 'email_otp',
+      error: error.message,
+    });
     redirectPath = getErrorRedirect(
       '/signin/email_signin',
       'You could not be signed in.',
@@ -69,6 +83,13 @@ export async function signInWithEmail(formData: FormData) {
     );
   } else if (data) {
     cookieStore.set('preferredSignInView', 'email_signin', { path: '/' });
+    
+    // Track magic link sent
+    trackServerEvent('Magic Link Sent', {
+      email,
+      method: 'email_otp',
+    });
+    
     redirectPath = getStatusRedirect(
       '/signin/email_signin',
       'Success!',
@@ -144,6 +165,10 @@ export async function signInWithPassword(formData: FormData) {
   });
 
   if (error) {
+    trackServerEvent('User Sign In Failed', {
+      method: 'password',
+      error: error.message,
+    });
     redirectPath = getErrorRedirect(
       '/signin/password_signin',
       'Sign in failed.',
@@ -151,6 +176,21 @@ export async function signInWithPassword(formData: FormData) {
     );
   } else if (data.user) {
     cookieStore.set('preferredSignInView', 'password_signin', { path: '/' });
+    
+    // Track successful sign in
+    trackServerEvent('User Signed In', {
+      method: 'password',
+      userId: data.user.id,
+      email: data.user.email,
+    }, data.user.id);
+    
+    // Identify user in Mixpanel
+    identifyServerUser(data.user.id, {
+      email: data.user.email,
+      name: data.user.user_metadata?.full_name,
+      signInMethod: 'password',
+    });
+    
     redirectPath = getStatusRedirect('/', 'Success!', 'You are now signed in.');
   } else {
     redirectPath = getErrorRedirect(
@@ -188,12 +228,30 @@ export async function signUp(formData: FormData) {
   });
 
   if (error) {
+    trackServerEvent('User Sign Up Failed', {
+      error: error.message,
+    });
     redirectPath = getErrorRedirect(
       '/signin/signup',
       'Sign up failed.',
       error.message
     );
-  } else if (data.session) {
+  } else if (data.session && data.user) {
+    // Track successful signup with immediate session
+    trackServerEvent('User Signed Up', {
+      userId: data.user.id,
+      email: data.user.email,
+      method: 'email_password',
+      hasSession: true,
+    }, data.user.id);
+    
+    // Identify user in Mixpanel
+    identifyServerUser(data.user.id, {
+      email: data.user.email,
+      name: data.user.user_metadata?.full_name,
+      signUpMethod: 'email_password',
+    });
+    
     redirectPath = getStatusRedirect('/', 'Success!', 'You are now signed in.');
   } else if (
     data.user &&
@@ -206,6 +264,15 @@ export async function signUp(formData: FormData) {
       'There is already an account associated with this email address. Try resetting your password.'
     );
   } else if (data.user) {
+    // Track signup pending email confirmation
+    trackServerEvent('User Signed Up', {
+      userId: data.user.id,
+      email: data.user.email,
+      method: 'email_password',
+      hasSession: false,
+      requiresConfirmation: true,
+    }, data.user.id);
+    
     redirectPath = getStatusRedirect(
       '/',
       'Success!',

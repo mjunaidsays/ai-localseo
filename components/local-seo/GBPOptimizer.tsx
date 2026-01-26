@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { GBPContent, BusinessInfo } from '@/lib/types/local-seo'
 import ButtonSeobot from '../ui/ButtonSeobot'
+import { trackEvent } from '@/lib/mixpanel'
 
 interface GBPOptimizerProps {
   projectId?: string
@@ -34,6 +35,14 @@ export default function GBPOptimizer({ projectId }: GBPOptimizerProps) {
       return
     }
 
+    // Track analysis started
+    trackEvent('Analysis Started', {
+      tool: 'gbp',
+      businessName: businessInfo.name,
+      category: businessInfo.category,
+      projectId,
+    })
+
     setLoading(true)
     setError(null)
 
@@ -54,6 +63,15 @@ export default function GBPOptimizer({ projectId }: GBPOptimizerProps) {
       }
 
       setGbpContent(data.gbpContent)
+      
+      // Track successful GBP optimization completion
+      trackEvent('Analysis Completed', {
+        tool: 'gbp',
+        businessName: businessInfo.name,
+        hasDescription: !!data.gbpContent?.description,
+        hasPosts: !!data.gbpContent?.posts?.length,
+        projectId,
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
     } finally {

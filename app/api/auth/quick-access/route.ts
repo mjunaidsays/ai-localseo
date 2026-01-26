@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
+import { trackServerEvent, identifyServerUser } from '@/utils/mixpanel/server'
 
 export async function POST(request: NextRequest) {
   try {
@@ -35,6 +36,23 @@ export async function POST(request: NextRequest) {
     // If signup succeeds, return success
     // Cookies are automatically set by the server client via next/headers
     if (signUpData?.session) {
+      // Track successful signup
+      if (signUpData.user) {
+        trackServerEvent('User Signed Up', {
+          userId: signUpData.user.id,
+          email: signUpData.user.email,
+          method: 'quick_access',
+          hasSession: true,
+        }, signUpData.user.id);
+        
+        // Identify user in Mixpanel
+        identifyServerUser(signUpData.user.id, {
+          email: signUpData.user.email,
+          name: signUpData.user.user_metadata?.full_name || name,
+          signUpMethod: 'quick_access',
+        });
+      }
+      
       return NextResponse.json({
         success: true,
         session: signUpData.session,
@@ -78,6 +96,22 @@ export async function POST(request: NextRequest) {
         })
 
         if (signInData?.session) {
+          // Track successful sign in for existing user
+          if (signInData.user) {
+            trackServerEvent('User Signed In', {
+              method: 'quick_access',
+              userId: signInData.user.id,
+              email: signInData.user.email,
+            }, signInData.user.id);
+            
+            // Identify user in Mixpanel
+            identifyServerUser(signInData.user.id, {
+              email: signInData.user.email,
+              name: signInData.user.user_metadata?.full_name || name,
+              signInMethod: 'quick_access',
+            });
+          }
+          
           // Cookies are automatically set by the server client via next/headers
           return NextResponse.json({
             success: true,

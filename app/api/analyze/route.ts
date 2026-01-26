@@ -3,9 +3,13 @@ import { createClient } from '@/utils/supabase/server'
 import { researchSite, generateContentPlan } from '@/utils/openai/client'
 import { getProjectByUrl, createProject } from '@/utils/database/projects'
 import { ResearchData, PlanItem } from '@/lib/types/api'
+import { trackAPICall, trackServerEvent } from '@/utils/mixpanel/server'
 // UUID generation not needed - using project.id as session_id
 
 export async function POST(request: NextRequest) {
+  const startTime = Date.now()
+  let userId: string | undefined
+  
   try {
     // Get authenticated user
     const supabase = createClient()
@@ -24,6 +28,8 @@ export async function POST(request: NextRequest) {
     })
 
     if (!user) {
+      const duration = Date.now() - startTime
+      trackAPICall('/api/analyze', 'POST', false, duration, undefined, 'Unauthorized')
       console.error('❌ /api/analyze - Unauthorized access attempt:', {
         authError: authError?.message,
         headers: {
@@ -34,6 +40,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
+    userId = user.id
     console.log('✓ /api/analyze - User authenticated:', user.email)
 
     const body = await request.json()
@@ -68,6 +75,14 @@ export async function POST(request: NextRequest) {
 
     if (existingProject && existingProject.research_data && existingProject.plan) {
       // Return existing project data
+      const duration = Date.now() - startTime
+      trackAPICall('/api/analyze', 'POST', true, duration, userId)
+      trackServerEvent('Analysis Completed', {
+        projectId: existingProject.id,
+        url,
+        fromCache: true,
+      }, userId)
+      
       return NextResponse.json({
         session_id: existingProject.id,
         id: existingProject.id,
@@ -116,6 +131,15 @@ export async function POST(request: NextRequest) {
       planItems: plan.length,
     })
 
+    const duration = Date.now() - startTime
+    trackAPICall('/api/analyze', 'POST', true, duration, userId)
+    trackServerEvent('Analysis Completed', {
+      projectId: project.id,
+      url,
+      planItems: plan.length,
+      fromCache: false,
+    }, userId)
+
     return NextResponse.json({
       session_id: project.id,
       id: project.id,
@@ -123,6 +147,9 @@ export async function POST(request: NextRequest) {
       plan,
     })
   } catch (error) {
+    const duration = Date.now() - startTime
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+    trackAPICall('/api/analyze', 'POST', false, duration, userId, errorMessage)
     console.error('❌ /api/analyze - Error:', error)
     // Check if error is about missing database table
     if (error instanceof Error && (error.message.includes('Database migration required') || error.message.includes('Could not find the table'))) {

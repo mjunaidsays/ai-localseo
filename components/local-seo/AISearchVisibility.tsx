@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { AISearchVisibilityResult } from '@/lib/types/local-seo'
 import ButtonSeobot from '../ui/ButtonSeobot'
+import { trackEvent } from '@/lib/mixpanel'
 
 interface AISearchVisibilityProps {
   projectId?: string
@@ -22,6 +23,15 @@ export default function AISearchVisibility({ projectId }: AISearchVisibilityProp
       setError('Please fill in all fields')
       return
     }
+
+    // Track analysis started
+    trackEvent('Analysis Started', {
+      tool: 'ai-visibility',
+      businessName,
+      businessType,
+      city,
+      projectId,
+    })
 
     setLoading(true)
     setError(null)
@@ -47,6 +57,15 @@ export default function AISearchVisibility({ projectId }: AISearchVisibilityProp
       }
 
       setResults(data.result)
+      
+      // Track successful analysis completion
+      trackEvent('Analysis Completed', {
+        tool: 'ai-visibility',
+        visibilityScore: data.result.visibilityScore,
+        mentionedCount: data.result.mentionedCount,
+        totalQueries: data.result.totalQueries,
+        projectId,
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
     } finally {

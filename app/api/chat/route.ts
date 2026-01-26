@@ -3,8 +3,12 @@ import { createClient } from '@/utils/supabase/server'
 import { updateContentPlan } from '@/utils/openai/client'
 import { getProject, updateProject } from '@/utils/database/projects'
 import { PlanItem } from '@/lib/types/api'
+import { trackAPICall, trackServerEvent } from '@/utils/mixpanel/server'
 
 export async function POST(request: NextRequest) {
+  const startTime = Date.now()
+  let userId: string | undefined
+  
   try {
     // Get authenticated user
     const supabase = createClient()
@@ -20,9 +24,13 @@ export async function POST(request: NextRequest) {
     })
 
     if (!user) {
+      const duration = Date.now() - startTime
+      trackAPICall('/api/chat', 'POST', false, duration, undefined, 'Unauthorized')
       console.error('❌ /api/chat - Unauthorized')
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    userId = user.id
 
     const body = await request.json()
     const { session_id, message } = body
@@ -105,12 +113,23 @@ export async function POST(request: NextRequest) {
       throw dbError
     }
 
+    const duration = Date.now() - startTime
+    trackAPICall('/api/chat', 'POST', true, duration, userId)
+    trackServerEvent('Chat Message', {
+      sessionId: session_id,
+      messageLength: message.length,
+      planUpdated: result.plan.length > 0,
+    }, userId)
+
     return NextResponse.json({
       session_id,
       answer: result.answer,
       plan: updatedPlan,
     })
   } catch (error) {
+    const duration = Date.now() - startTime
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+    trackAPICall('/api/chat', 'POST', false, duration, userId, errorMessage)
     console.error('Error in chat endpoint:', error)
     // Check if error is about missing database table
     if (error instanceof Error && (error.message.includes('Database migration required') || error.message.includes('Could not find the table'))) {

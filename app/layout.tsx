@@ -8,6 +8,7 @@ import { Inter as FontSans } from 'next/font/google';
 import { ThemeProvider } from '@/components/theme-provider';
 import dynamic from 'next/dynamic';
 import { Analytics } from '@vercel/analytics/react';
+import MixpanelProvider from '@/components/MixpanelProvider';
 
 const fontSans = FontSans({
   subsets: ['latin'],
@@ -73,14 +74,18 @@ export default async function RootLayout({ children }: PropsWithChildren) {
           enableSystem
           disableTransitionOnChange
         >
-          <main
-            id="skip"
-            className="min-h-[calc(100dvh-4rem)] md:min-h[calc(100dvh-5rem)]"
-          >
-            {children}
-          </main>
-          <Suspense>
-            <Toaster />
+          <Suspense fallback={null}>
+            <MixpanelProvider>
+              <main
+                id="skip"
+                className="min-h-[calc(100dvh-4rem)] md:min-h[calc(100dvh-5rem)]"
+              >
+                {children}
+              </main>
+              <Suspense>
+                <Toaster />
+              </Suspense>
+            </MixpanelProvider>
           </Suspense>
         </ThemeProvider>
         <Analytics />
