@@ -6,6 +6,17 @@ import { redirect } from 'next/navigation';
 import { getURL, getErrorRedirect, getStatusRedirect } from 'utils/helpers';
 import { getAuthTypes } from 'utils/auth-helpers/settings';
 
+/**
+ * Note: PostHog tracking for authentication events
+ * 
+ * Since these server actions redirect after authentication, PostHog tracking
+ * happens client-side after the redirect completes:
+ * - User identification: Handled in app/app/page.tsx when user lands on /app
+ * - Signup/Signin events: Tracked in client components that call these actions
+ *   (e.g., SeobotAuthModal.tsx for quick-access flow)
+ * - Logout events: Tracked in app/app/page.tsx handleLogout()
+ */
+
 function isValidEmail(email: string) {
   var regex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
   return regex.test(email);

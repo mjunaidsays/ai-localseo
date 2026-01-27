@@ -8,6 +8,7 @@ import { Inter as FontSans } from 'next/font/google';
 import { ThemeProvider } from '@/components/theme-provider';
 import dynamic from 'next/dynamic';
 import { Analytics } from '@vercel/analytics/react';
+import PostHogProviderWithSuspense from '@/components/PostHogProvider';
 
 const fontSans = FontSans({
   subsets: ['latin'],
@@ -73,15 +74,17 @@ export default async function RootLayout({ children }: PropsWithChildren) {
           enableSystem
           disableTransitionOnChange
         >
-          <main
-            id="skip"
-            className="min-h-[calc(100dvh-4rem)] md:min-h[calc(100dvh-5rem)]"
-          >
-            {children}
-          </main>
-          <Suspense>
-            <Toaster />
-          </Suspense>
+          <PostHogProviderWithSuspense>
+            <main
+              id="skip"
+              className="min-h-[calc(100dvh-4rem)] md:min-h[calc(100dvh-5rem)]"
+            >
+              {children}
+            </main>
+            <Suspense>
+              <Toaster />
+            </Suspense>
+          </PostHogProviderWithSuspense>
         </ThemeProvider>
         <Analytics />
       </body>
