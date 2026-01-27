@@ -6,6 +6,7 @@ import { FaTimes } from 'react-icons/fa'
 import ButtonSeobot from '../ui/ButtonSeobot'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
+import { trackEvent, identifyUser } from '@/lib/posthog'
 
 interface SeobotAuthModalProps {
   isOpen: boolean
@@ -71,6 +72,22 @@ export default function SeobotAuthModal({ isOpen, onClose }: SeobotAuthModalProp
             
             if (result.success) {
               console.log('✓ Existing user signed in successfully')
+              
+              // Track signin event in PostHog
+              if (result.eventType === 'signin' && result.user) {
+                trackEvent('user_signed_in')
+                identifyUser(result.user.id, {
+                  email: result.user.email,
+                  name: result.user.user_metadata?.full_name || result.user.email?.split('@')[0],
+                })
+              } else if (result.eventType === 'signup' && result.user) {
+                trackEvent('user_signed_up')
+                identifyUser(result.user.id, {
+                  email: result.user.email,
+                  name: result.user.user_metadata?.full_name || result.user.email?.split('@')[0],
+                })
+              }
+              
               // Session is set via cookies from server response
               // Refresh the page to ensure session is loaded
               onClose()
@@ -115,6 +132,16 @@ export default function SeobotAuthModal({ isOpen, onClose }: SeobotAuthModalProp
       // Check if we got a session (instant access)
       if (authData?.session) {
         console.log('✓ Session created immediately - redirecting to /app')
+        
+        // Track signup event in PostHog
+        if (authData.user) {
+          trackEvent('user_signed_up')
+          identifyUser(authData.user.id, {
+            email: authData.user.email,
+            name: authData.user.user_metadata?.full_name || name || authData.user.email?.split('@')[0],
+          })
+        }
+        
         // Ensure session is properly set in cookies
         // The SSR client should handle this automatically, but we'll refresh to be sure
         onClose()

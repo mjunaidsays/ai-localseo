@@ -39,6 +39,7 @@ export async function POST(request: NextRequest) {
         success: true,
         session: signUpData.session,
         user: signUpData.user,
+        eventType: 'signup', // Indicate this was a signup for PostHog tracking
       })
     }
 
@@ -83,6 +84,7 @@ export async function POST(request: NextRequest) {
             success: true,
             session: signInData.session,
             user: signInData.user,
+            eventType: 'signin', // Indicate this was a signin for PostHog tracking
           })
         }
 

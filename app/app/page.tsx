@@ -14,6 +14,7 @@ import Sidebar from './components/Sidebar'
 import ComponentFlowchart from './components/ComponentFlowchart'
 import LockedComponentView from './components/LockedComponentView'
 import { ComponentId, isComponentAvailable } from './config/components'
+import { identifyUser, resetPostHog, trackEvent } from '@/lib/posthog'
 
 export default function AppPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -34,6 +35,12 @@ export default function AppPage() {
       if (user) {
         setUser(user)
         setIsAuthenticated(true)
+        
+        // Identify user in PostHog
+        identifyUser(user.id, {
+          email: user.email,
+          name: user.user_metadata?.full_name || user.email?.split('@')[0],
+        })
         
         // Fetch user profile
         const { data: profile, error: profileError } = await supabase
@@ -69,6 +76,10 @@ export default function AppPage() {
   }, [router])
 
   const handleLogout = async () => {
+    // Track logout event and reset PostHog before signing out
+    trackEvent('user_logged_out')
+    resetPostHog()
+    
     const supabase = createClient()
     await supabase.auth.signOut()
     router.push('/')
