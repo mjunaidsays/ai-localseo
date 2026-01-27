@@ -64,12 +64,9 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
                 timestamp: new Date().toISOString(),
               });
               console.log('PostHog Debug: Test event sent - check Network tab for POST to /batch/');
-              console.log('PostHog Debug: Events will be sent automatically (batch_size: 1 in dev)');
+              console.log('PostHog Debug: Events will be sent automatically');
             }
           },
-          // Flush events immediately in development
-          batch_size: process.env.NODE_ENV === 'development' ? 1 : 10,
-          _capture_metrics: true,
         });
       } else if (process.env.NODE_ENV === 'development') {
         console.log('PostHog Debug: Already initialized, skipping init');
