@@ -1,20 +1,36 @@
 'use client'
 
-import { useState } from 'react'
-import { Review, ReviewResponse } from '@/lib/types/local-seo'
+import { useEffect, useState } from 'react'
+import { LocalSEOAnalysis, Review, ReviewResponse } from '@/lib/types/local-seo'
 import ButtonSeobot from '../ui/ButtonSeobot'
 
 interface ReviewManagerProps {
   projectId?: string
+  selectedAnalysis?: LocalSEOAnalysis | null
 }
 
-export default function ReviewManager({ projectId }: ReviewManagerProps) {
+export default function ReviewManager({ projectId, selectedAnalysis }: ReviewManagerProps) {
   const [reviews, setReviews] = useState<Review[]>([
     { rating: 5, text: '', author: '', platform: '' },
   ])
   const [loading, setLoading] = useState(false)
   const [responses, setResponses] = useState<ReviewResponse[]>([])
   const [error, setError] = useState<string | null>(null)
+  const isGuestMode =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('mode') === 'guest'
+
+  useEffect(() => {
+    if (!selectedAnalysis) return
+    if (selectedAnalysis.analysis_type !== 'reviews') return
+    const savedReviews = (selectedAnalysis.input_data?.reviews as Review[] | undefined) || undefined
+    if (savedReviews && Array.isArray(savedReviews) && savedReviews.length > 0) {
+      setReviews(savedReviews)
+    }
+    const savedResponses = (selectedAnalysis.results?.responses as ReviewResponse[] | undefined) || []
+    setResponses(savedResponses)
+    setError(null)
+  }, [selectedAnalysis])
 
   const addReview = () => {
     setReviews([...reviews, { rating: 5, text: '', author: '', platform: '' }])
@@ -48,6 +64,7 @@ export default function ReviewManager({ projectId }: ReviewManagerProps) {
         body: JSON.stringify({
           reviews: validReviews,
           projectId,
+          mode: isGuestMode ? 'guest' : undefined,
         }),
       })
 

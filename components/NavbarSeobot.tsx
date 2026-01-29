@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import ButtonSeobot from './ui/ButtonSeobot'
-import SeobotAuthModal from './AuthForms/SeobotAuthModal'
+import TryNowChoiceModal from './AuthForms/TryNowChoiceModal'
 
 export default function NavbarSeobot() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
@@ -55,7 +55,7 @@ export default function NavbarSeobot() {
           </div>
         </div>
       </nav>
-      <SeobotAuthModal
+      <TryNowChoiceModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
       />

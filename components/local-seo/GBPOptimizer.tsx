@@ -1,14 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import { GBPContent, BusinessInfo } from '@/lib/types/local-seo'
+import { useEffect, useState } from 'react'
+import { GBPContent, BusinessInfo, LocalSEOAnalysis } from '@/lib/types/local-seo'
 import ButtonSeobot from '../ui/ButtonSeobot'
 
 interface GBPOptimizerProps {
   projectId?: string
+  selectedAnalysis?: LocalSEOAnalysis | null
 }
 
-export default function GBPOptimizer({ projectId }: GBPOptimizerProps) {
+export default function GBPOptimizer({ projectId, selectedAnalysis }: GBPOptimizerProps) {
   const [businessInfo, setBusinessInfo] = useState<Partial<BusinessInfo>>({
     name: '',
     category: '',
@@ -23,6 +24,19 @@ export default function GBPOptimizer({ projectId }: GBPOptimizerProps) {
   const [loading, setLoading] = useState(false)
   const [gbpContent, setGbpContent] = useState<GBPContent | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const isGuestMode =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('mode') === 'guest'
+
+  useEffect(() => {
+    if (!selectedAnalysis) return
+    if (selectedAnalysis.analysis_type !== 'gbp_optimization') return
+    if (selectedAnalysis.input_data?.businessInfo) {
+      setBusinessInfo(selectedAnalysis.input_data.businessInfo as Partial<BusinessInfo>)
+    }
+    setGbpContent((selectedAnalysis.results as GBPContent) || null)
+    setError(null)
+  }, [selectedAnalysis])
 
   const updateField = (field: keyof BusinessInfo, value: any) => {
     setBusinessInfo({ ...businessInfo, [field]: value })
@@ -44,6 +58,7 @@ export default function GBPOptimizer({ projectId }: GBPOptimizerProps) {
         body: JSON.stringify({
           businessInfo,
           projectId,
+          mode: isGuestMode ? 'guest' : undefined,
         }),
       })
 

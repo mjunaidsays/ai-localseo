@@ -1,19 +1,36 @@
 'use client'
 
-import { useState } from 'react'
-import { KeywordResearchResult } from '@/lib/types/local-seo'
+import { useEffect, useState } from 'react'
+import { KeywordResearchResult, LocalSEOAnalysis } from '@/lib/types/local-seo'
 import ButtonSeobot from '../ui/ButtonSeobot'
 
 interface KeywordResearchProps {
   projectId?: string
+  selectedAnalysis?: LocalSEOAnalysis | null
 }
 
-export default function KeywordResearch({ projectId }: KeywordResearchProps) {
+export default function KeywordResearch({ projectId, selectedAnalysis }: KeywordResearchProps) {
   const [businessType, setBusinessType] = useState('')
   const [location, setLocation] = useState('')
   const [loading, setLoading] = useState(false)
   const [results, setResults] = useState<KeywordResearchResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const isGuestMode =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('mode') === 'guest'
+
+  useEffect(() => {
+    if (!selectedAnalysis) return
+    if (selectedAnalysis.analysis_type !== 'keyword_research') return
+    if (typeof selectedAnalysis.input_data?.businessType === 'string') {
+      setBusinessType(selectedAnalysis.input_data.businessType)
+    }
+    if (typeof selectedAnalysis.input_data?.location === 'string') {
+      setLocation(selectedAnalysis.input_data.location)
+    }
+    setResults((selectedAnalysis.results as KeywordResearchResult) || null)
+    setError(null)
+  }, [selectedAnalysis])
 
   const handleResearch = async () => {
     if (!businessType || !location) {
@@ -32,6 +49,7 @@ export default function KeywordResearch({ projectId }: KeywordResearchProps) {
           businessType,
           location,
           projectId,
+          mode: isGuestMode ? 'guest' : undefined,
         }),
       })
 

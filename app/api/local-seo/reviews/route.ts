@@ -6,17 +6,19 @@ import { saveAnalysisResults } from '@/utils/database/local-seo'
 
 export async function POST(request: NextRequest) {
   try {
+    const body = await request.json()
+    const isGuestMode = body?.mode === 'guest'
+
     const supabase = createClient()
     const {
       data: { user },
       error: authError,
     } = await supabase.auth.getUser()
 
-    if (!user) {
+    if (!user && !isGuestMode) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const body = await request.json()
     const { reviews, projectId } = body
 
     if (!reviews || !Array.isArray(reviews) || reviews.length === 0) {
@@ -40,7 +42,7 @@ export async function POST(request: NextRequest) {
     const responses = await generateReviewResponses(validReviews)
 
     // Save analysis results if projectId is provided
-    if (projectId) {
+    if (user && projectId) {
       await saveAnalysisResults(
         projectId,
         'reviews',

@@ -1,20 +1,35 @@
 'use client'
 
-import { useState } from 'react'
-import { NAPData, NAPConsistencyReport } from '@/lib/types/local-seo'
+import { useEffect, useState } from 'react'
+import { LocalSEOAnalysis, NAPData, NAPConsistencyReport } from '@/lib/types/local-seo'
 import ButtonSeobot from '../ui/ButtonSeobot'
 
 interface NAPCheckerProps {
   projectId?: string
+  selectedAnalysis?: LocalSEOAnalysis | null
 }
 
-export default function NAPChecker({ projectId }: NAPCheckerProps) {
+export default function NAPChecker({ projectId, selectedAnalysis }: NAPCheckerProps) {
   const [napEntries, setNapEntries] = useState<NAPData[]>([
     { source: 'website', name: '', address: '', phone: '' },
   ])
   const [loading, setLoading] = useState(false)
   const [report, setReport] = useState<NAPConsistencyReport | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const isGuestMode =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('mode') === 'guest'
+
+  useEffect(() => {
+    if (!selectedAnalysis) return
+    if (selectedAnalysis.analysis_type !== 'nap_check') return
+    const nextEntries = (selectedAnalysis.input_data?.napData as NAPData[] | undefined) || undefined
+    if (nextEntries && Array.isArray(nextEntries) && nextEntries.length > 0) {
+      setNapEntries(nextEntries)
+    }
+    setReport((selectedAnalysis.results as NAPConsistencyReport) || null)
+    setError(null)
+  }, [selectedAnalysis])
 
   const addNapEntry = () => {
     setNapEntries([...napEntries, { source: '', name: '', address: '', phone: '' }])
@@ -51,6 +66,7 @@ export default function NAPChecker({ projectId }: NAPCheckerProps) {
         body: JSON.stringify({
           napData: validEntries,
           projectId,
+          mode: isGuestMode ? 'guest' : undefined,
         }),
       })
 

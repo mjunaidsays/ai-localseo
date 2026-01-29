@@ -1,14 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import { AISearchVisibilityResult } from '@/lib/types/local-seo'
+import { useEffect, useState } from 'react'
+import { AISearchVisibilityResult, LocalSEOAnalysis } from '@/lib/types/local-seo'
 import ButtonSeobot from '../ui/ButtonSeobot'
 
 interface AISearchVisibilityProps {
   projectId?: string
+  selectedAnalysis?: LocalSEOAnalysis | null
 }
 
-export default function AISearchVisibility({ projectId }: AISearchVisibilityProps) {
+export default function AISearchVisibility({ projectId, selectedAnalysis }: AISearchVisibilityProps) {
   const [businessName, setBusinessName] = useState('')
   const [businessType, setBusinessType] = useState('')
   const [city, setCity] = useState('')
@@ -16,6 +17,26 @@ export default function AISearchVisibility({ projectId }: AISearchVisibilityProp
   const [results, setResults] = useState<AISearchVisibilityResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [expandedQueries, setExpandedQueries] = useState<Set<number>>(new Set())
+  const isGuestMode =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('mode') === 'guest'
+
+  useEffect(() => {
+    if (!selectedAnalysis) return
+    if (selectedAnalysis.analysis_type !== ('ai_visibility' as any)) return
+    if (typeof selectedAnalysis.input_data?.businessName === 'string') {
+      setBusinessName(selectedAnalysis.input_data.businessName)
+    }
+    if (typeof selectedAnalysis.input_data?.businessType === 'string') {
+      setBusinessType(selectedAnalysis.input_data.businessType)
+    }
+    if (typeof selectedAnalysis.input_data?.city === 'string') {
+      setCity(selectedAnalysis.input_data.city)
+    }
+    setResults((selectedAnalysis.results as AISearchVisibilityResult) || null)
+    setExpandedQueries(new Set())
+    setError(null)
+  }, [selectedAnalysis])
 
   const handleCheck = async () => {
     if (!businessName || !businessType || !city) {
@@ -37,6 +58,7 @@ export default function AISearchVisibility({ projectId }: AISearchVisibilityProp
           businessType,
           city,
           projectId,
+          mode: isGuestMode ? 'guest' : undefined,
         }),
       })
 
