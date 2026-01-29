@@ -5,17 +5,19 @@ import { saveAnalysisResults } from '@/utils/database/local-seo'
 
 export async function POST(request: NextRequest) {
   try {
+    const body = await request.json()
+    const isGuestMode = body?.mode === 'guest'
+
     const supabase = createClient()
     const {
       data: { user },
       error: authError,
     } = await supabase.auth.getUser()
 
-    if (!user) {
+    if (!user && !isGuestMode) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const body = await request.json()
     const { businessName, businessType, city, projectId } = body
 
     if (!businessName || !businessType || !city) {
@@ -29,7 +31,7 @@ export async function POST(request: NextRequest) {
     const result = await checkAISearchVisibility(businessName, businessType, city)
 
     // Save analysis results if projectId is provided
-    if (projectId) {
+    if (user && projectId) {
       await saveAnalysisResults(
         projectId,
         'ai_visibility' as any, // Add to analysis_type union if needed

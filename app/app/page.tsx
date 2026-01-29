@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { createClient } from '@/utils/supabase/client'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import AISearchVisibility from '@/components/local-seo/AISearchVisibility'
 import NAPChecker from '@/components/local-seo/NAPChecker'
 import KeywordResearch from '@/components/local-seo/KeywordResearch'
@@ -15,15 +15,22 @@ import ComponentFlowchart from './components/ComponentFlowchart'
 import LockedComponentView from './components/LockedComponentView'
 import { ComponentId, isComponentAvailable } from './config/components'
 import { identifyUser, resetPostHog, trackEvent } from '@/lib/posthog'
+import type { LocalSEOAnalysis } from '@/lib/types/local-seo'
 
 export default function AppPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
+  const [isGuestMode, setIsGuestMode] = useState(false)
+  const [guestIdentity, setGuestIdentity] = useState<{ name: string; email: string } | null>(null)
   const [user, setUser] = useState<any>(null)
   const [userProfile, setUserProfile] = useState<any>(null)
   const [activeComponent, setActiveComponent] = useState<ComponentId | null>(null)
   const [projectId, setProjectId] = useState<string | undefined>(undefined)
+  const [selectedHistory, setSelectedHistory] = useState<LocalSEOAnalysis | null>(null)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const mode = searchParams.get('mode')
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -35,6 +42,7 @@ export default function AppPage() {
       if (user) {
         setUser(user)
         setIsAuthenticated(true)
+        setIsGuestMode(false)
         
         // Identify user in PostHog
         identifyUser(user.id, {
@@ -67,13 +75,62 @@ export default function AppPage() {
           }
         }
       } else {
-        setIsAuthenticated(false)
-        router.push('/')
+        // Guest mode: allow unauthenticated access when explicitly requested
+        if (mode === 'guest') {
+          setIsAuthenticated(false)
+          setIsGuestMode(true)
+          setUser(null)
+          setUserProfile(null)
+          setProjectId(undefined)
+          try {
+            const name = sessionStorage.getItem('guestName') || 'Guest'
+            const email = sessionStorage.getItem('guestEmail') || ''
+            setGuestIdentity({ name, email })
+          } catch {
+            setGuestIdentity({ name: 'Guest', email: '' })
+          }
+        } else {
+          setIsAuthenticated(false)
+          router.push('/')
+        }
       }
       setIsLoading(false)
     }
     checkAuth()
-  }, [router])
+  }, [router, mode])
+
+  useEffect(() => {
+    if (!isAuthenticated) return
+    try {
+      const saved = localStorage.getItem('localSeoProjectId')
+      if (saved) setProjectId(saved)
+    } catch {
+      // ignore
+    }
+  }, [isAuthenticated])
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('localSeoSidebarOpen')
+      if (saved === 'false') setIsSidebarOpen(false)
+    } catch {
+      // ignore
+    }
+  }, [])
+
+  useEffect(() => {
+    const handler = () => setIsSidebarOpen(false)
+    window.addEventListener('localSeoSidebarClose', handler as EventListener)
+    return () => window.removeEventListener('localSeoSidebarClose', handler as EventListener)
+  }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('localSeoSidebarOpen', String(isSidebarOpen))
+    } catch {
+      // ignore
+    }
+  }, [isSidebarOpen])
 
   const handleLogout = async () => {
     // Track logout event and reset PostHog before signing out
@@ -126,17 +183,23 @@ export default function AppPage() {
           </button>
           <div className="bg-gray-950 border border-gray-800 rounded-xl p-6">
             {activeComponent === 'ai-visibility' && (
-              <AISearchVisibility projectId={projectId} />
+              <AISearchVisibility projectId={projectId} selectedAnalysis={selectedHistory} />
             )}
-            {activeComponent === 'nap' && <NAPChecker projectId={projectId} />}
+            {activeComponent === 'nap' && (
+              <NAPChecker projectId={projectId} selectedAnalysis={selectedHistory} />
+            )}
             {activeComponent === 'keywords' && (
-              <KeywordResearch projectId={projectId} />
+              <KeywordResearch projectId={projectId} selectedAnalysis={selectedHistory} />
             )}
-            {activeComponent === 'gbp' && <GBPOptimizer projectId={projectId} />}
+            {activeComponent === 'gbp' && (
+              <GBPOptimizer projectId={projectId} selectedAnalysis={selectedHistory} />
+            )}
             {activeComponent === 'citations' && (
-              <CitationAnalyzer projectId={projectId} />
+              <CitationAnalyzer projectId={projectId} selectedAnalysis={selectedHistory} />
             )}
-            {activeComponent === 'reviews' && <ReviewManager projectId={projectId} />}
+            {activeComponent === 'reviews' && (
+              <ReviewManager projectId={projectId} selectedAnalysis={selectedHistory} />
+            )}
           </div>
         </div>
       </motion.div>
@@ -151,7 +214,7 @@ export default function AppPage() {
     )
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !isGuestMode) {
     return null
   }
 
@@ -160,14 +223,38 @@ export default function AppPage() {
 
       {/* Main Layout: Sidebar + Content */}
       <div className="flex flex-1 overflow-hidden">
-        <Sidebar
-          activeComponent={activeComponent}
-          onComponentClick={handleComponentClick}
-          user={user}
-          userProfile={userProfile}
-          onLogout={handleLogout}
-        />
-        <main className="flex-1 overflow-hidden bg-black">
+        {isSidebarOpen && (
+          <Sidebar
+            activeComponent={activeComponent}
+            onComponentClick={handleComponentClick}
+            user={user}
+            userProfile={userProfile}
+            onLogout={isAuthenticated ? handleLogout : undefined}
+            projectId={projectId}
+            onProjectChange={(nextId: string) => {
+              setProjectId(nextId)
+              try {
+                if (nextId) localStorage.setItem('localSeoProjectId', nextId)
+              } catch {
+                // ignore
+              }
+            }}
+            onHistorySelect={(analysis: LocalSEOAnalysis) => {
+              setSelectedHistory(analysis)
+              // also jump to the relevant tool, Sidebar already does this on click
+            }}
+          />
+        )}
+        <main className="flex-1 overflow-hidden bg-black relative">
+          {!isSidebarOpen && (
+            <button
+              type="button"
+              onClick={() => setIsSidebarOpen(true)}
+              className="absolute top-4 left-4 z-10 bg-gray-950 border border-gray-800 text-gray-200 hover:text-white hover:bg-gray-900/60 rounded-lg px-3 py-2 text-sm transition-colors"
+            >
+              Open sidebar
+            </button>
+          )}
           {renderComponentContent()}
         </main>
       </div>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ButtonSeobot from './ui/ButtonSeobot'
-import SeobotAuthModal from './AuthForms/SeobotAuthModal'
+import TryNowChoiceModal from './AuthForms/TryNowChoiceModal'
 
 const audiences = [
   'local businesses',
@@ -114,7 +114,7 @@ export default function HeroSeobot() {
           </ButtonSeobot>
         </motion.div>
       </div>
-      <SeobotAuthModal
+      <TryNowChoiceModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
       />

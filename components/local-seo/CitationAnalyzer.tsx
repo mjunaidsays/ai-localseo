@@ -1,14 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import { CitationAnalysis } from '@/lib/types/local-seo'
+import { useEffect, useState } from 'react'
+import { CitationAnalysis, LocalSEOAnalysis } from '@/lib/types/local-seo'
 import ButtonSeobot from '../ui/ButtonSeobot'
 
 interface CitationAnalyzerProps {
   projectId?: string
+  selectedAnalysis?: LocalSEOAnalysis | null
 }
 
-export default function CitationAnalyzer({ projectId }: CitationAnalyzerProps) {
+export default function CitationAnalyzer({ projectId, selectedAnalysis }: CitationAnalyzerProps) {
   const [websiteUrl, setWebsiteUrl] = useState('')
   const [napData, setNapData] = useState({
     name: '',
@@ -18,6 +19,22 @@ export default function CitationAnalyzer({ projectId }: CitationAnalyzerProps) {
   const [loading, setLoading] = useState(false)
   const [analysis, setAnalysis] = useState<CitationAnalysis | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const isGuestMode =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('mode') === 'guest'
+
+  useEffect(() => {
+    if (!selectedAnalysis) return
+    if (selectedAnalysis.analysis_type !== 'citations') return
+    if (typeof selectedAnalysis.input_data?.websiteUrl === 'string') {
+      setWebsiteUrl(selectedAnalysis.input_data.websiteUrl)
+    }
+    if (selectedAnalysis.input_data?.napData) {
+      setNapData(selectedAnalysis.input_data.napData as { name: string; address: string; phone: string })
+    }
+    setAnalysis((selectedAnalysis.results as CitationAnalysis) || null)
+    setError(null)
+  }, [selectedAnalysis])
 
   const handleAnalyze = async () => {
     if (!websiteUrl || !napData.name || !napData.address || !napData.phone) {
@@ -36,6 +53,7 @@ export default function CitationAnalyzer({ projectId }: CitationAnalyzerProps) {
           websiteUrl,
           napData,
           projectId,
+          mode: isGuestMode ? 'guest' : undefined,
         }),
       })
 
